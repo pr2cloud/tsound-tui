@@ -1,0 +1,9 @@
+cat << 'EOF' > .gitignore
+build/
+player
+tsound-tag
+playlist.tsv
+*.o
+*.d
+*.so
+EOF
