@@ -1,6 +1,6 @@
 # TSound
 
-**TSound**, düşük kaynak tüketimi ses sistemi isteyenler için **C++17**, **ncursesw** ve **libmpv** kullanılarak geliştirilmiş, sıfır şişkinlik (zero-bloat) odaklı hafif bir terminal (TUI) müzik çalar ve etiket düzenleme aracıdır.
+**TSound**, düşük kaynak tüketimli Linux sistemler (ör. i3wm, AlmaLinux/RHEL, eski donanımlar) için **C++17**, **ncursesw** ve **libmpv** kullanılarak geliştirilmiş, sıfır şişkinlik (zero-bloat) odaklı hafif bir terminal (TUI) müzik çalar ve etiket düzenleme aracıdır.
 
 ## Özellikler
 
@@ -26,54 +26,105 @@ tsound/
 ├── tools/
 │   └── tsound_tag.cpp      # Bağımsız CLI metadata okuma/yazma aracı
 ├── Makefile                # Otomatik derleme ve kurulum kuralları
+├── LICENSE                 # MIT Lisansı
 └── README.md
 ```
 
 ---
 
-## Gereksinimler
+## Sistem Bağımlılıkları
 
-### AlmaLinux / RHEL / Fedora
+Projeyi kaynak koddan derlemek için **Development** paketleri, yalnızca derlenmiş ikili dosyaları çalıştırmak için ise **Production (Runtime)** paketleri yeterlidir.
+
+### 1. Development (Derleme) Bağımlılıkları
+
+| Bileşen | Açıklama | AlmaLinux / RHEL / Fedora | Debian / Ubuntu |
+| :--- | :--- | :--- | :--- |
+| **C++17 Derleyici** | `g++` (GCC 8+ veya Clang 7+) | `gcc-c++` | `g++` |
+| **Build Aracı** | GNU Make | `make` | `make` |
+| **ncursesw Başlıkları** | Geniş karakter (UTF-8) TUI geliştirme dosyaları | `ncurses-devel` | `libncursesw5-dev` |
+| **libmpv Başlıkları** | `mpv/client.h` C API geliştirme dosyaları | `mpv-libs-devel` | `libmpv-dev` |
+
+**Tek komutla Development kurulumu:**
 ```bash
+# AlmaLinux / RHEL / Fedora (EPEL & RPM Fusion etkin olmalıdır)
 sudo dnf install gcc-c++ make ncurses-devel mpv-libs-devel ffmpeg-free
-```
 
-### Debian / Ubuntu
-```bash
-sudo apt install g++ make libncursesw5-dev libmpv-dev ffmpeg
+# Debian / Ubuntu
+sudo apt update && sudo apt install g++ make libncursesw5-dev libmpv-dev ffmpeg
 ```
 
 ---
 
-## Derleme ve Kurulum
+### 2. Production (Çalışma Zamanı) Bağımlılıkları
+
+Derlenmiş `tsound` (`player`) ve `tsound-tag` ikili dosyalarını başka bir makineye taşıdığınızda derleyiciye veya `-devel` paketlerine ihtiyaç yoktur; yalnızca aşağıdaki çalışma zamanı paketlerinin bulunması yeterlidir:
+
+| Bileşen | Açıklama | AlmaLinux / RHEL / Fedora | Debian / Ubuntu |
+| :--- | :--- | :--- | :--- |
+| **ncursesw Runtime** | Terminal arayüzü çalışma zamanı kütüphanesi | `ncurses-libs` | `libncursesw6` |
+| **libmpv Runtime** | Ses çözümleme ve çıkış motoru | `mpv-libs` | `libmpv2` (veya `libmpv1`) |
+| **FFmpeg / FFprobe** | İlk klasör taramasında metadata okuma ve `tsound-tag` için | `ffmpeg-free` | `ffmpeg` |
+
+**Tek komutla Production kurulumu:**
+```bash
+# AlmaLinux / RHEL / Fedora
+sudo dnf install ncurses-libs mpv-libs ffmpeg-free
+
+# Debian / Ubuntu
+sudo apt update && sudo apt install libncursesw6 libmpv2 ffmpeg
+```
+
+---
+
+## Derleme (Build) ve Kurulum Adımları
+
+### 1. Kaynak Koddan Derleme (Development)
+
+Depoyu klonlayın ve `make` ile hem ana oynatıcıyı (`player`) hem de etiket aracını (`tsound-tag`) derleyin:
 
 ```bash
-# Projeyi ve tsound-tag aracını derle
+git clone <repo-adresi> tsound
+cd tsound
 make
+```
 
-# (İsteğe bağlı) Sistem geneline /usr/local/bin/tsound olarak kur
+Bu adım sonunda proje kök dizininde iki çalıştırılabilir ikili oluşur:
+- `./player` — Terminal müzik çalar
+- `./tsound-tag` — CLI metadata okuma/yazma aracı
+
+Derleme ara dosyalarını (`build/`) ve ikilileri temizlemek için:
+```bash
+make clean
+```
+
+### 2. Sisteme Kurulum (Production)
+
+Uygulamayı `/usr/local/bin` altına kurarak sistemin herhangi bir dizininden doğrudan `tsound` ve `tsound-tag` komutlarıyla çalıştırmak için:
+
+```bash
 sudo make install
 ```
 
-Derleme çıktılarını temizlemek için:
+Sistemden kaldırmak için:
 ```bash
-make clean
+sudo make uninstall
 ```
 
 ---
 
 ## Kullanım
 
-### 1. Müzik Çalar (`player` / `tsound`)
+### 1. Müzik Çalar (`tsound` / `./player`)
 
 İlk çalıştırmada müzik klasörünüzü parametre olarak vererek `playlist.tsv` önbelleğini oluşturun:
 ```bash
-./player ~/Music
+tsound ~/Music
 ```
 
-Sonraki çalıştırmalarda klasör yolu vermeden anında başlatabilirsiniz:
+Sonraki çalıştırmalarda klasör yolu vermeden doğrudan başlatabilirsiniz:
 ```bash
-./player
+tsound
 ```
 
 ### 2. Klavye Kısayolları
@@ -98,17 +149,17 @@ Sonraki çalıştırmalarda klasör yolu vermeden anında başlatabilirsiniz:
 
 Ses dosyalarının metadata bilgilerini okumak için:
 ```bash
-./tsound-tag ~/Music/parca.mp3
+tsound-tag ~/Music/parca.mp3
 ```
 
 `Title`, `Artist` veya `Album` etiketlerini güncellemek için (yalnızca değiştirmek istediğiniz parametreleri vermeniz yeterlidir):
 ```bash
-./tsound-tag ~/Music/parca.mp3 --title "Yeni Parça Adı" --artist "Sanatçı Adı" --album "Albüm Adı"
+tsound-tag ~/Music/parca.mp3 --title "Yeni Parça Adı" --artist "Sanatçı Adı" --album "Albüm Adı"
 ```
 
 Kısa parametreler: `-t` (`--title`), `-a` (`--artist`), `-l` (`--album`).
 
-> **Not:** Etiketleri güncelledikten sonra `playlist.tsv` önbelleğini yenilemek için oynatıcıyı klasör yoluyla bir kez çalıştırın (`./player ~/Music`).
+> **Not:** Etiketleri güncelledikten sonra `playlist.tsv` önbelleğini yenilemek için oynatıcıyı klasör yoluyla bir kez çalıştırın (`tsound ~/Music`).
 
 ---
 
@@ -135,4 +186,4 @@ chmod +x ~/.config/tsound/on_track_change.sh
 
 ## Lisans
 
-MIT License
+Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
