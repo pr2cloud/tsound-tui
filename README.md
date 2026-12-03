@@ -18,14 +18,14 @@
 ```text
 tsound/
 ├── src/
-│   ├── main.cpp          # Ana olay döngüsü ve uygulama kontrol akışı
-│   ├── engine.hpp/.cpp   # libmpv ses motoru soyutlaması
+│   ├── main.cpp            # Ana olay döngüsü ve uygulama kontrol akışı
+│   ├── engine.hpp/.cpp     # libmpv ses motoru soyutlaması
 │   ├── filereader.hpp/.cpp # Klasör tarayıcı ve zero-copy TSV okuyucu
-│   ├── ui.hpp/.cpp       # ncursesw arayüz çizimi ve klavye girdi yöneticisi
-│   └── utils.hpp/.cpp    # UTF-8 kırpma, zaman formatlama, arama ve hook yardımcıları
+│   ├── ui.hpp/.cpp         # ncursesw arayüz çizimi ve klavye girdi yöneticisi
+│   └── utils.hpp/.cpp      # UTF-8 kırpma, zaman formatlama, arama ve hook yardımcıları
 ├── tools/
-│   └── tsound_tag.cpp    # Bağımsız CLI metadata okuma/yazma aracı
-├── Makefile              # Otomatik derleme ve kurulum kuralları
+│   └── tsound_tag.cpp      # Bağımsız CLI metadata okuma/yazma aracı
+├── Makefile                # Otomatik derleme ve kurulum kuralları
 └── README.md
 ```
 
